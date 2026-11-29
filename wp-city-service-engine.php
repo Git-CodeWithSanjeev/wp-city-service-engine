@@ -1,12 +1,12 @@
 <?php
 /**
  * Plugin Name:       WP City Service Engine & Dynamic Schema
- * Plugin URI:        https://github.com/developer/wp-city-service-engine
+ * Plugin URI:        https://github.com/Git-CodeWithSanjeev/wp-city-service-engine
  * Description:       Scalable engine for 100+ programmatic city service landing pages with dynamic JSON-LD Schema (LocalBusiness, Service, FAQ) and Core Web Vitals optimization.
  * Version:           1.0.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
- * Author:            WordPress Developer
+ * Author:            Git-CodeWithSanjeev
  * License:           GPL v2 or later
  * Text Domain:       wp-city-service
  */
