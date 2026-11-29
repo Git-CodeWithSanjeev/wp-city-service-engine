@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WP City Service Engine - Live Interactive Demo</title>
+    <meta name="description" content="Live demonstration of the WP City Service Engine: Programmatic multi-city landing pages with dynamic JSON-LD Schema and Core Web Vitals optimization.">
+    
+    <!-- Link to the plugin's CSS file -->
+    <link rel="stylesheet" href="assets/css/city-service.css">
+    
+    <style>
+        /* Demo Control Toolbar */
+        .wpcse-demo-toolbar {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 20px;
+            border-bottom: 2px solid #0284c7;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.9rem;
+        }
+        .wpcse-toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .wpcse-pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px #10b981;
+        }
+        .wpcse-city-select {
+            background: #1e293b;
+            color: #ffffff;
+            border: 1px solid #38bdf8;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .wpcse-toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .wpcse-btn-schema {
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .wpcse-btn-schema:hover {
+            background: #0369a1;
+        }
+        .wpcse-repo-link {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+        .wpcse-repo-link:hover {
+            color: #38bdf8;
+        }
+
+        /* Schema Modal Overlay */
+        .wpcse-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .wpcse-modal-content {
+            background: #0f172a;
+            color: #e2e8f0;
+            max-width: 800px;
+            width: 100%;
+            max-height: 85vh;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5);
+        }
+        .wpcse-modal-header {
+            padding: 16px 20px;
+            background: #1e293b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+        }
+        .wpcse-modal-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #38bdf8;
+        }
+        .wpcse-modal-close {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .wpcse-modal-body {
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .wpcse-modal-body pre {
+            background: #020617;
+            padding: 16px;
+            border-radius: 6px;
+            border: 1px solid #1e293b;
+            color: #a5f3fc;
+            font-family: Consolas, monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            margin: 0;
+        }
+    </style>
+</head>
+<body style="margin: 0; background: #ffffff;">
+
+    <!-- Interactive Demo Controller Bar -->
+    <div class="wpcse-demo-toolbar">
+        <div class="wpcse-toolbar-left">
+            <span class="wpcse-pulse-dot"></span>
+            <strong>Programmatic SEO Simulator:</strong>
+            <label for="citySelector">Switch City View:</label>
+            <select id="citySelector" class="wpcse-city-select" onchange="switchCity(this.value)">
+                <option value="business_bay">Business Bay, Dubai</option>
+                <option value="downtown_dubai">Downtown Dubai</option>
+                <option value="abu_dhabi">Corniche, Abu Dhabi</option>
+                <option value="sharjah">Al Majaz, Sharjah</option>
+            </select>
+        </div>
+        <div class="wpcse-toolbar-right">
+            <button class="wpcse-btn-schema" onclick="openSchemaModal()">🔍 View Live JSON-LD Schema</button>
+            <a href="https://github.com/Git-CodeWithSanjeev/wp-city-service-engine" target="_blank" class="wpcse-repo-link">⭐ GitHub Codebase</a>
+        </div>
+    </div>
+
+    <!-- Rendered Single City Service Template -->
+    <main id="primary" class="site-main wpcse-container">
+
+        <!-- Breadcrumbs -->
+        <nav class="wpcse-breadcrumbs" aria-label="Breadcrumb">
+            <a href="#">Home</a> &raquo;
+            <a href="#">Service Areas</a> &raquo;
+            <span aria-current="page" id="breadcrumbText">CCTV Installation & Maintenance (Business Bay)</span>
+        </nav>
+
+        <!-- Hero Section -->
+        <header class="wpcse-hero">
+            <div class="wpcse-hero-content">
+                <span class="wpcse-badge" id="heroBadge">Business Bay Branch • Authorized Services</span>
+                <h1 class="wpcse-title" id="heroTitle">CCTV Installation & Security Systems in Business Bay, Dubai</h1>
+                <p class="wpcse-subtitle" id="heroSubtitle">
+                    Professional security camera surveillance, biometric access control, and maintenance across Business Bay. Certified SIRA/DPS compliant technicians with fast on-site dispatch.
+                </p>
+                <div class="wpcse-hero-cta">
+                    <a href="tel:+97141234567" class="wpcse-btn wpcse-btn-primary" id="heroCallBtn">
+                        📞 Call +971 4 123 4567
+                    </a>
+                    <a href="#quote-form" class="wpcse-btn wpcse-btn-outline">
+                        Get a Free Quote
+                    </a>
+                </div>
+            </div>
+            <div class="wpcse-hero-media">
+                <img 
+                    src="https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=700&q=80" 
+                    alt="CCTV Security Systems Installation" 
+                    class="wpcse-hero-img"
+                    fetchpriority="high"
+                >
+            </div>
+        </header>
+
+        <!-- Key Info Bar -->
+        <section class="wpcse-info-bar">
+            <div class="wpcse-info-item">
+                <span class="wpcse-info-icon">📍</span>
+                <div>
+                    <strong>Location Served</strong>
+                    <p id="infoLocation">Tower A, Business Bay, Dubai</p>
+                </div>
+            </div>
+            <div class="wpcse-info-item">
+                <span class="wpcse-info-icon">⏰</span>
+                <div>
+                    <strong>Operating Hours</strong>
+                    <p id="infoHours">Mo-Sa 08:00 - 20:00</p>
+                </div>
+            </div>
+            <div class="wpcse-info-item">
+                <span class="wpcse-info-icon">🏷️</span>
+                <div>
+                    <strong>Pricing</strong>
+                    <p id="infoPricing">AED 500 - AED 2,500</p>
+                </div>
+            </div>
+            <div class="wpcse-info-item">
+                <span class="wpcse-info-icon">⚡</span>
+                <div>
+                    <strong>Response Time</strong>
+                    <p id="infoResponse">Within 60 Minutes</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Content Grid -->
+        <div class="wpcse-content-grid">
+            <article class="wpcse-main-body">
+                <h2>Certified Security & Surveillance Solutions</h2>
+                <p>
+                    Ensuring high-level perimeter and indoor security for residential high-rises, commercial offices, and retail establishments. Our end-to-end installation includes IP cameras, NVR/DVR configurations, cloud backup, and mobile remote live streaming.
+                </p>
+                <p>
+                    Every installation is executed in strict accordance with local security regulations, complete with warranty coverage and periodic maintenance agreements (AMC).
+                </p>
+
+                <!-- Local Service Guarantee -->
+                <div class="wpcse-highlight-box">
+                    <h3 id="highlightTitle">Why Choose Our Business Bay Team?</h3>
+                    <ul>
+                        <li><strong>DPS & SIRA Compliant:</strong> Hardware and storage conform strictly to regulatory standards.</li>
+                        <li><strong>Local Dispatch:</strong> Fast response units operating directly within your neighborhood.</li>
+                        <li><strong>1-Year Warranty:</strong> Comprehensive on-site hardware replacement guarantee.</li>
+                    </ul>
+                </div>
+
+                <!-- FAQ Accordion -->
+                <section class="wpcse-faq-section">
+                    <h2 id="faqTitle">Frequently Asked Questions in Business Bay</h2>
+                    <div class="wpcse-accordion" id="faqAccordionContainer">
+                        <!-- Dynamic FAQs injected via JS -->
+                    </div>
+                </section>
+            </article>
+
+            <!-- Sidebar / Form -->
+            <aside class="wpcse-sidebar" id="quote-form">
+                <div class="wpcse-card">
+                    <h3 id="formTitle">Request an Estimate in Business Bay</h3>
+                    <p>Speak directly with our local technical specialists:</p>
+                    <form class="wpcse-quick-form" onsubmit="event.preventDefault(); alert('Lead successfully submitted for ' + document.getElementById('citySelector').value);">
+                        <div class="wpcse-form-group">
+                            <label for="lead_name">Your Name</label>
+                            <input type="text" id="lead_name" required placeholder="Full Name">
+                        </div>
+                        <div class="wpcse-form-group">
+                            <label for="lead_phone">Phone Number</label>
+                            <input type="tel" id="lead_phone" required placeholder="+971 50 123 4567">
+                        </div>
+                        <div class="wpcse-form-group">
+                            <label for="lead_service">Service Needed</label>
+                            <select id="lead_service">
+                                <option>CCTV Camera Installation</option>
+                                <option>Access Control & Biometrics</option>
+                                <option>Security System AMC Maintenance</option>
+                                <option>Alarm & Intercom Systems</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="wpcse-btn wpcse-btn-primary wpcse-btn-block">Get Fast Quote</button>
+                    </form>
+                </div>
+
+                <!-- Dynamic Map -->
+                <div class="wpcse-card wpcse-map-widget">
+                    <h4>Service Coverage Area</h4>
+                    <p id="mapAddressText">Tower A, Business Bay, Dubai</p>
+                    <div class="wpcse-map-embed">
+                        <iframe 
+                            id="googleMapIframe"
+                            width="100%" 
+                            height="200" 
+                            style="border:0; border-radius: 6px;" 
+                            loading="lazy" 
+                            allowfullscreen 
+                            src="https://maps.google.com/maps?q=Business+Bay+Dubai&t=&z=13&ie=UTF8&iwloc=&output=embed">
+                        </iframe>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Mobile Fixed Action Bar -->
+        <div class="wpcse-mobile-bar">
+            <a href="tel:+97141234567" class="wpcse-btn wpcse-btn-call" id="mobileCallBtn">
+                📞 Call Now
+            </a>
+            <a href="#quote-form" class="wpcse-btn wpcse-btn-quote">
+                Request Quote
+            </a>
+        </div>
+    </main>
+
+    <!-- Schema Viewer Modal -->
+    <div id="schemaModal" class="wpcse-modal" onclick="closeSchemaModal(event)">
+        <div class="wpcse-modal-content" onclick="event.stopPropagation()">
+            <div class="wpcse-modal-header">
+                <h3>Live JSON-LD Structured Data (&lt;script type="application/ld+json"&gt;)</h3>
+                <button class="wpcse-modal-close" onclick="closeSchemaModal()">&times;</button>
+            </div>
+            <div class="wpcse-modal-body">
+                <pre id="schemaDisplayJson"></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script to simulate dynamic data injection & handle accordions -->
+    <script>
+        const cityData = {
+            business_bay: {
+                city: "Business Bay",
+                region: "Dubai",
+                address: "Tower A, Business Bay, Dubai",
+                phone: "+971 4 123 4567",
+                pricing: "AED 500 - AED 2,500",
+                hours: "Mo-Sa 08:00 - 20:00",
+                response: "Within 60 Minutes",
+                lat: 25.1852,
+                lng: 55.2758,
+                mapQuery: "Business+Bay+Dubai",
+                faqs: [
+                    { q: "Do you offer emergency CCTV repair in Business Bay?", a: "Yes, our technicians arrive within 60 minutes across all commercial and residential buildings in Business Bay." },
+                    { q: "Are your installations DPS and SIRA approved in Dubai?", a: "Yes, all security equipment, cabling, and recording devices comply fully with Dubai Police and SIRA standards." }
+                ]
+            },
+            downtown_dubai: {
+                city: "Downtown Dubai",
+                region: "Dubai",
+                address: "Boulevard Plaza, Downtown Dubai",
+                phone: "+971 4 987 6543",
+                pricing: "AED 600 - AED 3,000",
+                hours: "24/7 Support Available",
+                response: "Within 45 Minutes",
+                lat: 25.1972,
+                lng: 55.2744,
+                mapQuery: "Downtown+Dubai",
+                faqs: [
+                    { q: "Can you install wireless security cameras in Downtown apartments?", a: "Yes, we install high-resolution discreet wireless IP systems designed specifically for residential high-rises." },
+                    { q: "How long is the warranty for installations in Downtown Dubai?", a: "We provide an unconditioned 1-year replacement warranty on all cameras and recording equipment." }
+                ]
+            },
+            abu_dhabi: {
+                city: "Abu Dhabi",
+                region: "Abu Dhabi Emirate",
+                address: "Corniche Road, Abu Dhabi",
+                phone: "+971 2 555 8899",
+                pricing: "AED 550 - AED 2,800",
+                hours: "Mo-Sa 08:00 - 19:00",
+                response: "Same Day Dispatch",
+                lat: 24.4539,
+                lng: 54.3773,
+                mapQuery: "Corniche+Road+Abu+Dhabi",
+                faqs: [
+                    { q: "Do you supply security systems for villas in Abu Dhabi?", a: "Yes, we specialize in multi-camera perimeter security, smart intercoms, and biometric gate locks for private villas." }
+                ]
+            },
+            sharjah: {
+                city: "Sharjah",
+                region: "Sharjah",
+                address: "Al Majaz Waterfront, Sharjah",
+                phone: "+971 6 333 4422",
+                pricing: "AED 450 - AED 2,200",
+                hours: "Mo-Sa 08:30 - 20:30",
+                response: "Within 90 Minutes",
+                lat: 25.3223,
+                lng: 55.3762,
+                mapQuery: "Al+Majaz+Sharjah",
+                faqs: [
+                    { q: "Are annual maintenance contracts (AMC) available in Sharjah?", a: "Yes, we offer quarterly preventive maintenance and unlimited on-call technical visits for commercial facilities in Sharjah." }
+                ]
+            }
+        };
+
+        function switchCity(cityKey) {
+            const data = cityData[cityKey];
+            if (!data) return;
+
+            document.getElementById('breadcrumbText').innerText = `CCTV Installation & Maintenance (${data.city})`;
+            document.getElementById('heroBadge').innerText = `${data.city} Branch • Authorized Services`;
+            document.getElementById('heroTitle').innerText = `CCTV Installation & Security Systems in ${data.city}, ${data.region}`;
+            document.getElementById('heroSubtitle').innerText = `Professional security camera surveillance, biometric access control, and maintenance across ${data.city}. Certified technicians with rapid on-site dispatch.`;
+            document.getElementById('heroCallBtn').href = `tel:${data.phone.replace(/[^0-9+]/g, '')}`;
+            document.getElementById('heroCallBtn').innerText = `📞 Call ${data.phone}`;
+            document.getElementById('mobileCallBtn').href = `tel:${data.phone.replace(/[^0-9+]/g, '')}`;
+
+            document.getElementById('infoLocation').innerText = data.address;
+            document.getElementById('infoHours').innerText = data.hours;
+            document.getElementById('infoPricing').innerText = data.pricing;
+            document.getElementById('infoResponse').innerText = data.response;
+
+            document.getElementById('highlightTitle').innerText = `Why Choose Our ${data.city} Team?`;
+            document.getElementById('faqTitle').innerText = `Frequently Asked Questions in ${data.city}`;
+            document.getElementById('formTitle').innerText = `Request an Estimate in ${data.city}`;
+            document.getElementById('mapAddressText').innerText = data.address;
+            document.getElementById('googleMapIframe').src = `https://maps.google.com/maps?q=${data.mapQuery}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
+
+            renderFaqs(data.faqs);
+            updateSchemaOutput(data);
+        }
+
+        function renderFaqs(faqs) {
+            const container = document.getElementById('faqAccordionContainer');
+            container.innerHTML = '';
+            faqs.forEach((faq, index) => {
+                const item = document.createElement('div');
+                item.className = 'wpcse-accordion-item';
+                item.innerHTML = `
+                    <button class="wpcse-accordion-toggle" aria-expanded="false" onclick="toggleAccordion(this)">
+                        <span>${faq.q}</span>
+                        <span class="wpcse-icon">+</span>
+                    </button>
+                    <div class="wpcse-accordion-panel" hidden>
+                        <p>${faq.a}</p>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function toggleAccordion(btn) {
+            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+            const panel = btn.nextElementSibling;
+            const icon = btn.querySelector('.wpcse-icon');
+
+            document.querySelectorAll('.wpcse-accordion-toggle').forEach(otherBtn => {
+                if (otherBtn !== btn) {
+                    otherBtn.setAttribute('aria-expanded', 'false');
+                    if (otherBtn.nextElementSibling) otherBtn.nextElementSibling.hidden = true;
+                    const otherIcon = otherBtn.querySelector('.wpcse-icon');
+                    if (otherIcon) otherIcon.textContent = '+';
+                }
+            });
+
+            if (isExpanded) {
+                btn.setAttribute('aria-expanded', 'false');
+                panel.hidden = true;
+                icon.textContent = '+';
+            } else {
+                btn.setAttribute('aria-expanded', 'true');
+                panel.hidden = false;
+                icon.textContent = '−';
+            }
+        }
+
+        function updateSchemaOutput(data) {
+            const schemaObj = {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {
+                        "@type": "SecurityService",
+                        "@id": `https://example.com/service-area/${data.city.toLowerCase().replace(/ /g, '-')}/#localbusiness`,
+                        "name": `AiGuard Security Systems - ${data.city}`,
+                        "url": `https://example.com/service-area/${data.city.toLowerCase().replace(/ /g, '-')}/`,
+                        "telephone": data.phone,
+                        "priceRange": data.pricing,
+                        "address": {
+                            "@type": "PostalAddress",
+                            "streetAddress": data.address,
+                            "addressLocality": data.city,
+                            "addressRegion": data.region,
+                            "addressCountry": "AE"
+                        },
+                        "geo": {
+                            "@type": "GeoCoordinates",
+                            "latitude": data.lat,
+                            "longitude": data.lng
+                        },
+                        "openingHours": data.hours
+                    },
+                    {
+                        "@type": "Service",
+                        "name": `CCTV Installation & Maintenance in ${data.city}`,
+                        "areaServed": {
+                            "@type": "City",
+                            "name": data.city
+                        }
+                    },
+                    {
+                        "@type": "FAQPage",
+                        "mainEntity": data.faqs.map(f => ({
+                            "@type": "Question",
+                            "name": f.q,
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": f.a
+                            }
+                        }))
+                    }
+                ]
+            };
+            document.getElementById('schemaDisplayJson').innerText = JSON.stringify(schemaObj, null, 2);
+        }
+
+        function openSchemaModal() {
+            document.getElementById('schemaModal').style.display = 'flex';
+        }
+        function closeSchemaModal(e) {
+            document.getElementById('schemaModal').style.display = 'none';
+        }
+
+        // Initialize default city
+        switchCity('business_bay');
+    </script>
+</body>
+</html>

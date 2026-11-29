@@ -1,5 +1,10 @@
 # WP City Service Engine & Dynamic Schema
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-brightgreen)](https://git-codewithsanjeev.github.io/wp-city-service-engine/)
+[![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
+
+🔗 **Live Interactive Demo:** [https://git-codewithsanjeev.github.io/wp-city-service-engine/](https://git-codewithsanjeev.github.io/wp-city-service-engine/)
+
 A production-grade, object-oriented WordPress architecture engineered for **programmatic SEO (pSEO)** and multi-location service businesses. 
 
 Engineered specifically to solve the architectural challenge:
